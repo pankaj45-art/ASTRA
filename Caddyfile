@@ -1,0 +1,16 @@
+# Caddy reverse proxy for Astra Agent — automatic HTTPS.
+# 1. Point your domain's A/AAAA record at this server (e.g. astra.example.com)
+# 2. Install Caddy:  https://caddyserver.com/docs/install
+# 3. Run:  caddy run --config deploy/Caddyfile
+# Caddy obtains and renews the TLS certificate automatically.
+
+astra.example.com {
+    reverse_proxy 127.0.0.1:8000
+
+    # allow bigger uploads (documents, images, voice)
+    request_body {
+        max_size 32MB
+    }
+
+    encode gzip
+}

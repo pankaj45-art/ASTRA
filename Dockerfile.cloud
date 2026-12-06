@@ -1,0 +1,27 @@
+# Astra Agent — cloud-brain server image for FREE hosting platforms
+# (Render.com free tier, Hugging Face Spaces, any Docker host).
+#
+# No GPU, no Ollama — the thinking happens on the free Groq cloud brain.
+# Works with any PORT the platform sets (Render sets PORT; HF uses 7860).
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# slim image extras needed by onnxruntime-free deps
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Only the packages a cloud-brain server needs (no voice/vision/whisper
+# weight) — keeps the image small and builds fast.
+COPY deploy/requirements.cloud.txt ./requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app ./app
+COPY scripts ./scripts
+COPY deploy/config.cloud.json ./config.json
+
+EXPOSE 7860
+
+# Render injects PORT; Hugging Face Spaces expect 7860.
+CMD python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-7860}

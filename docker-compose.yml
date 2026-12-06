@@ -1,0 +1,40 @@
+# Astra Agent + Ollama stack for cloud GPU servers.
+#   docker compose up -d
+#   # pull the models once:
+#   docker compose exec ollama ollama pull llama3.1:8b-instruct-q4_K_M
+#   docker compose exec ollama ollama pull llama3.2:3b-instruct-q4_K_M
+#   docker compose exec ollama ollama pull nomic-embed-text
+#   docker compose exec ollama ollama pull moondream
+# Then create your admin account at https://your-domain/
+services:
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    # GPU access (NVIDIA):
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  astra:
+    build: .
+    environment:
+      OLLAMA_URL: http://ollama:11434
+    volumes:
+      - astra_data:/app/data
+    ports:
+      - "8000:8000"
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
+  astra_data:
