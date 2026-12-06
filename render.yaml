@@ -1,0 +1,13 @@
+# Render Blueprint — deploy Astra on Render's free tier without typing anything.
+# In Render use:  New +  →  Blueprint  →  connect this repo  →  Apply.
+services:
+  - type: web
+    name: astra-agent
+    env: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./deploy/Dockerfile.cloud
+    healthCheckPath: /api/health
+    envVars:
+      - key: ASTRA_GROQ_API_KEY
+        sync: false

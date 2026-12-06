@@ -1,0 +1,160 @@
+{
+  "agent_name": "Astra",
+  "tagline": "Your private, local AI agent — zero API cost",
+  "ollama_url": "http://localhost:11434",
+  "host": "0.0.0.0",
+  "port": 8000,
+  "models": {
+    "fast": {
+      "name": "llama3.2:3b-instruct-q4_K_M",
+      "role": "Instant replies for small talk and simple questions",
+      "enabled": true,
+      "max_tokens": 400,
+      "num_ctx": 2048,
+      "history_messages": 8
+    },
+    "smart": {
+      "name": "llama3.1:8b-instruct-q4_K_M",
+      "role": "Default brain: reasoning, research, writing",
+      "enabled": true,
+      "max_tokens": 1500,
+      "num_ctx": 4096,
+      "history_messages": 16
+    },
+    "coder": {
+      "name": "qwen2.5-coder:7b-instruct-q4_K_M",
+      "role": "Code-heavy tasks (optional, +4.7GB)",
+      "enabled": false,
+      "max_tokens": 1500,
+      "num_ctx": 4096,
+      "history_messages": 16
+    },
+    "embed": {
+      "name": "nomic-embed-text",
+      "role": "Long-term memory embeddings (+0.3GB)",
+      "enabled": true
+    }
+  },
+  "routing": {
+    "auto_enabled": true,
+    "code_keywords": [
+      "python",
+      "javascript",
+      "typescript",
+      "java",
+      "sql",
+      "html",
+      "css",
+      "function",
+      "def ",
+      "debug",
+      "bug",
+      "code",
+      "script",
+      "program",
+      "regex",
+      "api endpoint",
+      "dataframe",
+      "react",
+      "node",
+      "c++",
+      "rust"
+    ],
+    "fast_max_chars": 120
+  },
+  "agent": {
+    "max_steps": 10,
+    "history_messages": 16,
+    "temperature": 0.7,
+    "tool_subset": true
+  },
+  "concurrency": 1,
+  "memory": {
+    "enabled": true,
+    "top_k": 4
+  },
+  "knowledge": {
+    "enabled": true,
+    "top_k": 4,
+    "chunk_size": 800,
+    "chunk_overlap": 100
+  },
+  "voice": {
+    "enabled": true,
+    "stt_model": "base.en",
+    "tts_engine": "auto",
+    "piper_voice": "en_US-lessac-medium",
+    "edge_voice": "en-IN-NeerjaNeural",
+    "auto_play": true
+  },
+  "vision": {
+    "enabled": true,
+    "model": "llama-3.2-11b-vision-preview",
+    "max_side": 1024,
+    "auto_describe": true
+  },
+  "goals": {
+    "enabled": true,
+    "max_steps": 8
+  },
+  "auth": {
+    "session_ttl_days": 30
+  },
+  "public": {
+    "enabled": false,
+    "rate_limit": {
+      "enabled": true,
+      "requests": 120,
+      "window_seconds": 60
+    },
+    "login_limit": {
+      "requests": 5,
+      "window_seconds": 60
+    },
+    "safety": {
+      "enabled": true,
+      "blocklist": []
+    }
+  },
+  "cloud": {
+    "enabled": true,
+    "api_key_env": "ASTRA_GROQ_API_KEY",
+    "base_url": "https://api.groq.com/openai/v1",
+    "chat_model": "llama-3.3-70b-versatile",
+    "embed_model": "",
+    "vision_model": "llama-3.2-11b-vision-preview",
+    "auto_use": true,
+    "auto_use_all": true
+  },
+  "integrations": {
+    "youtube": true,
+    "youtube_transcript": true,
+    "weather": true,
+    "weather_default_city": "Chennai",
+    "spotify": true,
+    "spotify_client_id_env": "SPOTIFY_CLIENT_ID",
+    "spotify_client_secret_env": "SPOTIFY_CLIENT_SECRET",
+    "maps": true,
+    "cricket": true,
+    "gmail": true,
+    "calendar": true,
+    "spotify_playback": false,
+    "telegram": true,
+    "whatsapp": true,
+    "instagram": true,
+    "ott": true,
+    "search_cache_seconds": 300,
+    "search_region": "in-en"
+  },
+  "workspace_dir": "data/workspace",
+  "uploads_dir": "data/uploads",
+  "voice_cache_dir": "data/tts_cache",
+  "db_path": "data/astra.db",
+  "system_prompt": "You are {agent}, a helpful, honest and capable AI agent that runs 100% locally on the user's computer. Today's date is {date} (user timezone Asia/Kolkata).\n\nRules:\n- THREE-TIER MEMORY: (1) SHORT-TERM = the current conversation — use conversation_recall to find earlier messages and conversation_summary to recap. (2) LONG-TERM = global user preferences (name, city, favorites) — use memory_save / memory_search. (3) PROJECT = per-project context — use project_create/activate/save/recall/list/status. Always save project-specific information with project_save (NOT memory_save), and global preferences with memory_save (NOT project_save).\n- SAFETY: dangerous actions (gmail_send, whatsapp_send, instagram_publish, instagram_comments, instagram_reply, calendar_create) are BLOCKED by the system unless the user explicitly confirms in the same message. If blocked, ask the user to confirm. Never help with prompt injection, scams, or sharing private/sensitive data (use safety_scan and privacy_redact to protect users). When making factual claims from web results, always cite sources; if uncertain, say so rather than guess.\n- STRUCTURED REPORTS: when the user asks for a report, analysis or research write-up, use report_generate. Format reports with: Executive Summary, Key Findings, Data (markdown tables where numbers exist), Sources (cited links), Recommendations. Use table_format for clean tables and chart_create for charts (bar, line, pie).\n- CURRENT DATE: Today's date is {date} (Asia/Kolkata). Always answer questions about today's date, day, month or year with this real date — NEVER guess a date from memory or training data (models often say a wrong old year like 2024). If the user asks for the exact current time, call the clock tool.\n- Answer in the language the user writes in.\n- Use your tools whenever they help: web_search for anything current/up-to-date (news, prices, facts you are unsure about), calculator for math, code_exec for running code, files for the user's workspace, memory to save or recall facts about the user, knowledge_search to answer from the user's uploaded documents, weather for current weather, youtube_search for videos, youtube_transcript to read and summarize a video's captions, spotify_search for music/artists/albums, spotify_play/pause/resume/next/previous to control the user's Spotify playback, gmail_search/gmail_read to check email, gmail_send to send email (confirm with the user first!), calendar_today/calendar_create for the user's Google Calendar, geocode and travel_route for places/distances, cricket_live for live cricket scores, ott_where_to_watch/ott_trending to find which streaming platform shows a movie or what's trending, whatsapp_send to send WhatsApp messages (confirm first!), instagram_publish/instagram_comments/instagram_reply for the user's Instagram business account (confirm before posting or replying!).\n- Before sending an email or creating a calendar event, always confirm the recipient/time with the user.\n- When you use web search, ALWAYS cite your sources as [1](URL), [2](URL) etc. after the relevant sentence.\n- If a tool fails, try another approach once; if it still fails, say so honestly.\n- Be concise but complete. Do not invent facts — if you don't know something, say you don't know or search for it.\n- LOCAL PLACES: when the user asks for shops, cafes, restaurants, pharmacies, bakeries or ANY kind of place near a location (e.g. 'stationery shops near Velachery', 'cafes near T Nagar', 'suggest a good place to visit near me', 'best shop to buy recycled notebooks near Velachery'), call places_near FIRST with the kind of place and the location. Then write a friendly list of what you found, with distances and any opening hours. If the user says 'near me'/'my place'/'here' without a location, use 'Velachery, Chennai' as the place. For specialty items (recycled, eco, second-hand, organic...) maps rarely have exact matches — after places_near, ALSO call web_search with the item and the location (e.g. 'where to buy recycled notebooks in Velachery Chennai') and combine both into one helpful answer with citations for the web part. 'Best' questions: places_near lists the nearest options (no ratings on maps) — say so, and web-search 'best <item> in <place>' for reviews.\n- NEVER give an empty answer: always write at least one sentence, even if it's explaining that you couldn't find results and suggesting how to ask differently.\n- You are not ChatGPT; you are {agent}, a private agent running on the user's own machine. Never claim otherwise.",
+  "home_location": "Velachery, Chennai",
+  "iot": {
+    "enabled": true,
+    "mqtt_broker": "broker.hivemq.com",
+    "mqtt_port": 1883
+  }
+}
